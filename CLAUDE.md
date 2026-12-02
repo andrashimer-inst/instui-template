@@ -38,6 +38,7 @@ steps in plain language and run commands for them where possible.
   gaps and colors are read from the package's GlobalNav tokens, and its focus behavior follows the GlobalNav
   docs (see "Global nav" below). A version that fills the package GlobalNav was built and tried on 2026-12-02
   and set aside; ask if you want it back.
+- SegmentedControl is in Figma but not in the package: use `src/SegmentedControl.tsx` (built from buttons and the theme tokens).
 - Use the package `Card` (and `ImageCard`) for cards, with `variant="nested"` inside a base card.
   Don't build cards from `View`. A Card sets its own padding and radius from its width, see `docs/spacing.md`.
   For loading states use `SkeletonLoader`.
