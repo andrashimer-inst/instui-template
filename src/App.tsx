@@ -83,7 +83,7 @@ function LegacySideColumn() {
 }
 
 // Legacy "more options" menu (the kebab at the end of a title row).
-function LegacyPageMenu() {
+function LegacyPageMenu({ fullWidth, onToggleWidth }: { fullWidth: boolean; onToggleWidth: () => void }) {
   return (
     <Menu
       placement="bottom end"
@@ -93,6 +93,7 @@ function LegacyPageMenu() {
         </IconButton>
       }
     >
+      <Menu.Item onSelect={onToggleWidth}>{fullWidth ? 'Narrow page width' : 'Expand page width'}</Menu.Item>
       <Menu.Item>Menu action</Menu.Item>
       <Menu.Item>Another menu action</Menu.Item>
     </Menu>
@@ -138,7 +139,7 @@ export default function App() {
             <>
               <Button color="primary">Primary action</Button>
               <Button color="secondary">Secondary action</Button>
-              {!modern && <LegacyPageMenu />}
+              {!modern && <LegacyPageMenu fullWidth={fullWidth} onToggleWidth={() => setFullWidth((v) => !v)} />}
             </>
           }
           showFilters={showFilters}
