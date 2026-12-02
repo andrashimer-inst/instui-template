@@ -5,6 +5,11 @@ Summarized from the Figma file "InstUI Component Library" (key `5WFqF3HVlNdfcJoo
 
 These are paraphrased summaries, not the full guidelines. Check the Figma page when a detail matters.
 
+**Since 2026-12-02 (second change) this file is the reference for how a component looks.** Figma decides variants,
+colors, layout and when to use a component. InstUI (the package, the site `docs/instui-site/` and the git repo)
+decides spacing and sizes, behavior, props and accessibility details. Where the two give different numbers, InstUI wins.
+Components Figma doesn't have use InstUI as the whole reference.
+
 Every component page shows four themes. Some pages name them light, dark, legacyCanvas and legacyCanvasHighContrast; others name them rebrandLight, rebrandDark, canvas and canvasHighContrast. In this repo, Light, Dark and Legacy map to `light`, `dark` and `canvas`.
 
 ## Choosing between similar components

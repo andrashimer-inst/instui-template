@@ -23,11 +23,34 @@ export function useSurfaceTokens() {
   const nt = (THEMES[key] as any).newTheme
   const semantic = nt.semantics(nt.primitives)
   const shared = nt.sharedTokens(semantic)
-  // The Figma Global Nav tokens. The beta GlobalNav isn't in the package, but its tokens are in the
-  // theme (as "SideNavBarNew"). Used by the Light and Dark nav.
-  const nav = nt.components.SideNavBarNew(semantic, shared)
-  const navItem = nav.item ?? {}
-  const navOption = nav.drilldownOption ?? {}
+  // The Global Nav tokens of the theme: GlobalNav, MainNav, MainNavItem and SubNavItem (in 11.7.8 they were one
+  // set called "SideNavBarNew"). The look of our nav follows Figma, but its sizes, gaps and colors are read from
+  // these tokens so they stay the library's. Used by the Light and Dark nav.
+  const globalNav = nt.components.GlobalNav(semantic, shared)
+  const mainNav = nt.components.MainNav(semantic, shared)
+  const mainNavItem = nt.components.MainNavItem(semantic, shared)
+  const subNavItem = nt.components.SubNavItem(semantic, shared)
+  const subNav = nt.components.SubNav(semantic, shared)
+  const nav = { ...globalNav, mainNavMargin: mainNav.margin, mainNavGap: mainNav.gap, navItemsGap: mainNav.navItemsGap }
+  const navItem = {
+    iconWrapperHeight: mainNavItem.iconWrapperHeight,
+    verticalPadding: mainNavItem.verticalPadding,
+    hoverBackgroundColor: mainNavItem.hoverBackgroundColor,
+    currentBackgroundColor: mainNavItem.currentBackgroundColor,
+    currentTextColor: mainNavItem.currentTextColor,
+    selectedBackgroundColor: mainNavItem.activeBackgroundColor, // the item whose sub navigation is open
+  }
+  const navOption = {
+    hoverBackgroundColor: subNavItem.hoverBackgroundColor,
+    selectedBackgroundColor: subNavItem.selectedBackgroundColor,
+    selectedTextColor: subNavItem.selectedTextColor,
+    activeBackgroundColor: subNavItem.activeBackgroundColor,
+    textColor: subNavItem.textColor,
+    padding: subNavItem.padding,
+    fontSize: subNavItem.fontSize,
+    lineHeight: subNavItem.lineHeight,
+    borderRadius: subNavItem.borderRadius,
+  }
   const space = shared.spacing.general
   return {
     key,
@@ -65,6 +88,7 @@ export function useSurfaceTokens() {
     gapButtons: shared.spacing.gap.buttons as string, // 12
     gapInputs: shared.spacing.gap.inputs.horizontal as string, // 12
     gapCards: shared.spacing.gap.cards.lg as string, // 24 (between wrapper areas)
+    gapCardsMd: shared.spacing.gap.cards.md as string, // 16 (between medium cards and alerts)
     paddingCardSm: shared.spacing.padding.card.sm as string, // 8
     paddingCardMd: shared.spacing.padding.card.md as string, // 12
     nav: {
@@ -76,6 +100,16 @@ export function useSurfaceTokens() {
       mainNavMargin: nav.mainNavMargin as string, // 12px inside the main navigation
       mainNavGap: nav.mainNavGap as string, // 8px
       navItemsGap: nav.navItemsGap as string, // 4px
+      mainNavWidth: mainNav.width as string, // 200px
+      subNavWidth: subNav.width as string, // 200px
+      subNavStripWidth: subNav.minimizedWidth as string, // 32px
+      subNavPadding: subNav.padding as string, // 12px
+      subNavGap: subNav.gap as string, // 8px
+      subNavItemsGap: subNav.navItemsGap as string, // 4px between options
+      optionPadding: navOption.padding as string, // 8px
+      optionFontSize: navOption.fontSize as string, // 14px
+      optionLineHeight: navOption.lineHeight as string,
+      optionRadius: navOption.borderRadius as string,
       backgroundColor: nav.backgroundColor as string,
       borderColor: nav.borderColor as string,
       textColor: nav.textColor as string,
@@ -86,6 +120,8 @@ export function useSurfaceTokens() {
       optionHoverBackground: navOption.hoverBackgroundColor as string,
       optionSelectedBackground: navOption.selectedBackgroundColor as string,
       optionSelectedText: navOption.selectedTextColor as string,
+      optionActiveBackground: navOption.activeBackgroundColor as string, // pressed
+      optionText: navOption.textColor as string,
     },
   }
 }

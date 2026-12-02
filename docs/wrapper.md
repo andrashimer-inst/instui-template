@@ -45,7 +45,7 @@ The Figma page is too large for one connector call: read it one section at a tim
 - **Utility panel**: a 420px column that takes width from the container. The card has a 12px margin and is 396px wide, full height, radius 16px, elevation 1.
   - Filters and Notifications: 12px card padding plus 12px content padding. Header: title (24px bold), description, close button. Filters: checkbox groups 24px apart and a large "Apply filters" button at the bottom. Notifications: bordered items (16px padding, 8px radius, 12px apart).
   - AI agent: a 60px gradient header ("IgniteAI Agent", new chat, history, close), the conversation, suggested prompts, and a prompt box at the bottom (course select, attachment tags, text area, plus, AI and send buttons).
-- Colors, radius, shadows and spacing come from theme tokens (`useSurfaceTokens()`, which also carries the Global Nav tokens from the theme's `SideNavBarNew`). The Figma Dark mode uses a near black page, a slate nav and a light primary button.
+- Colors, radius, shadows and spacing come from theme tokens (`useSurfaceTokens()`, which also carries the Global Nav tokens from the theme's `GlobalNav`, `MainNav`, `MainNavItem` and `SubNavItem` tokens). The Figma Dark mode uses a near black page, a slate nav and a light primary button.
 
 ## What the code does
 

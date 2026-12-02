@@ -1,7 +1,7 @@
 # Tabs
 
 
-`<Tabs />` is an accessible tabbed navigation component. Use the TAB key to focus the component and arrow keys to navigate between panels of content. To set a default panel that should be selected on initial render, set the `selected` prop on that `<Tabs.Panel>`.
+`<Tabs />` is an accessible tabbed navigation component. Use the TAB key to focus the component and arrow keys to navigate between panels of content. Home and End jump to the first and last tab, and the arrow keys are mirrored in right-to-left text direction. By default a tab is selected as soon as an arrow key reaches it; see the Manual activation section below to require a key press instead. To set a default panel that should be selected on initial render, set the `selected` prop on that `<Tabs.Panel>`.
 
 ```js
 ---
@@ -532,6 +532,62 @@ const Example = () => {
 render(<Example />)
 ```
 
+### Manual activation
+
+Set `activationMode="manual"` to separate the two: the arrow keys, Home
+and End only move focus, and Enter or Space selects the focused tab.
+
+Use manual activation for expensive panels. This is also important for VoiceOver, which reserves arrow keys for its cursor, while Enter and Space work across screen readers.
+
+```js
+---
+type: example
+---
+const Example = () => {
+  const [selectedIndex, setSelectedIndex] = useState(0)
+
+  const handleTabChange = (event, { index }) => {
+    setSelectedIndex(index)
+  }
+
+  return (
+    <Tabs
+      activationMode="manual"
+      margin="general.space2xl auto"
+      padding="general.spaceXl"
+      onRequestTabChange={handleTabChange}
+    >
+      <Tabs.Panel
+        id="manualA"
+        renderTitle="First Tab"
+        isSelected={selectedIndex === 0}
+        tabIndex={0}
+      >
+        Arrow to another tab, then press Enter or Space to open it.
+      </Tabs.Panel>
+      <Tabs.Panel
+        id="manualB"
+        renderTitle="Second Tab"
+        isSelected={selectedIndex === 1}
+        tabIndex={0}
+      >
+        Second panel
+      </Tabs.Panel>
+      <Tabs.Panel
+        id="manualC"
+        renderTitle="Third Tab"
+        isSelected={selectedIndex === 2}
+        tabIndex={0}
+      >
+        Third panel
+      </Tabs.Panel>
+    </Tabs>
+  )
+}
+
+render(<Example />)
+```
+
 ### Guidelines
 
 ```js
@@ -576,6 +632,7 @@ type: embed
 | Tabs | elementRef | `(element: Element \| null) => void` | No | - | provides a reference to the underlying html root element |
 | Tabs | tabOverflow | `'stack' \| 'scroll'` | No | `'stack'` | Choose whether Tabs should stack or scroll when they exceed the width of their container. |
 | Tabs | shouldFocusOnRender | `boolean` | No | `false` |  |
+| Tabs | activationMode | `'auto' \| 'manual'` | No | `'auto'` | With `auto`, arrow keys select a tab as soon as focus reaches it. With `manual`, arrow keys only move focus and Enter or Space selects the focused tab. Screen readers that reserve the arrow keys for their own cursor (VoiceOver) need `manual`. |
 | Tabs.Panel | renderTitle | `React.ReactNode \| (() => React.ReactNode)` | Yes | - | The content that will be rendered in the corresponding <Tab /> and will label this `<Tabs.Panel />` for screen readers |
 | Tabs.Panel | children | `React.ReactNode` | No | - |  |
 | Tabs.Panel | variant | `'default' \| 'secondary'` | No | `'default'` |  |
@@ -597,8 +654,10 @@ type: embed
 | Tabs.Tab | controls | `string` | Yes | - |  |
 | Tabs.Tab | isDisabled | `boolean` | No | `false` |  |
 | Tabs.Tab | isSelected | `boolean` | No | `false` |  |
+| Tabs.Tab | isTabbable | `boolean` | No | - |  |
 | Tabs.Tab | onClick | `( event: React.MouseEvent<ViewOwnProps>, tabData: { index: number; id: string } ) => void` | No | - |  |
 | Tabs.Tab | onKeyDown | `( event: React.KeyboardEvent<ViewOwnProps>, tabData: { index: number; id: string } ) => void` | No | - |  |
+| Tabs.Tab | onFocus | `( event: React.FocusEvent<ViewOwnProps>, tabData: { index: number; id: string } ) => void` | No | - |  |
 | Tabs.Tab | children | `Renderable` | No | - |  |
 | Tabs.Tab | isOverflowScroll | `boolean` | No | - | Whether tabOverflow prop in Tabs is set to 'scroll'. |
 

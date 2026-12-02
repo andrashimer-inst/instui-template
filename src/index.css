@@ -8,6 +8,37 @@ body {
   background: transparent !important;
 }
 
+/* Option spacing and radius of the sub navigation come from the theme (SubNav and SubNavItem tokens). */
+.subnav-drilldown li + li {
+  margin-top: var(--subnav-items-gap);
+}
+.subnav-drilldown [role='menuitem'] {
+  border-radius: var(--subnav-item-radius);
+  color: var(--subnav-text);
+}
+/* Option states (Figma SubNavItem): hover and keyboard highlight a light tint, pressed a darker tint, current filled.
+   Each li holds the option (role menuitem) and, beside it, the after-label content (check, eye icon). */
+.subnav-drilldown li [role='menuitem'] {
+  color: var(--subnav-text);
+}
+.subnav-drilldown li:hover [role='menuitem'] {
+  background: var(--subnav-hover) !important;
+}
+.subnav-drilldown li:active [role='menuitem'] {
+  background: var(--subnav-active) !important;
+}
+.subnav-drilldown li:has([data-current]) [role='menuitem'],
+.subnav-drilldown li:has([data-current]):hover [role='menuitem'] {
+  background: var(--subnav-current) !important;
+}
+.subnav-drilldown li:has([data-current]) [role='menuitem'],
+.subnav-drilldown li:has([data-current]) [role='menuitem'] * {
+  color: var(--subnav-current-text) !important;
+}
+.subnav-drilldown li:has([data-current]) svg {
+  color: var(--subnav-current-text);
+}
+
 /* Keyboard focus for the Light and Dark global nav buttons. */
 .gnav-item:focus-visible {
   outline: 2px solid currentColor;

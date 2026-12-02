@@ -132,6 +132,22 @@ type: example
 </ToggleDetails>
 ```
 
+### Heading
+
+Set the `asHeading` prop to wrap the toggle in a heading element (`h1` to `h6`),
+so it shows up in the page's heading outline for screen reader users.
+
+```js
+---
+type: example
+---
+<ToggleDetails summary="Section title" asHeading="h3">
+  <Text>
+    {lorem.paragraph()}
+  </Text>
+</ToggleDetails>
+```
+
 ### Example to demonstrate more properties
 
 ```js
@@ -246,6 +262,7 @@ type: embed
 | ToggleDetails | iconPosition | `'start' \| 'end'` | No | `'start'` | Icon position at the start or end of the summary text |
 | ToggleDetails | fluidWidth | `boolean` | No | `false` | should the summary fill the width of its container |
 | ToggleDetails | size | `'small' \| 'medium' \| 'large'` | No | `'medium'` | Choose a size for the expand/collapse icon |
+| ToggleDetails | asHeading | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | No | - | Wraps the toggle in the given heading element so it appears in the page's heading outline. |
 | ToggleDetails | children | `React.ReactNode` | No | `null` | The toggleable content passed inside the ToggleDetails component |
 
 ### Usage

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, FocusEvent, MouseEvent, ReactNode } from 'react'
 import {
   Avatar,
   Badge,
@@ -54,6 +54,7 @@ const NAV: NavItem[] = [
   { key: 'Custom', icon: <PlusInstUIIcon size="lg" /> },
 ]
 
+
 const row = { display: 'flex', alignItems: 'center', gap: 8 } as const
 
 // Courses sub navigation (Figma "Multilevel Navigation Flow"): level 1 lists Overview, My courses
@@ -103,9 +104,47 @@ export default function GlobalNav(props: GlobalNavProps) {
 
 type Tokens = ReturnType<typeof useSurfaceTokens>
 
+// Sub navigation options use the SubNavItem tokens of the InstUI GlobalNav (padding, font size, line height).
+// When the Drilldown opens a deeper level or goes back, it puts focus on the menu itself. The InstUI GlobalNav
+// puts it on an item instead: the first item of a deeper level, or the item that opened the level when going
+// back (here only "My courses" opens a level).
+const moveFocusToOption = (menu: HTMLElement) => {
+  // The back item of a deeper level ("Courses") is the first menu item. Skip it.
+  const options = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter(
+    (o) => o.textContent?.trim() !== 'Courses',
+  )
+  const opener = options.find((o) => o.textContent?.trim() === 'My courses')
+  ;(opener ?? options[0])?.focus()
+}
+const optionFocus = (event: FocusEvent<HTMLElement>) => {
+  const menu = event.target
+  if (menu.getAttribute('role') === 'menu') setTimeout(() => moveFocusToOption(menu), 0)
+}
+// A click opens or leaves a level too. Check again once the Drilldown has settled.
+const optionClick = (event: MouseEvent<HTMLElement>) => {
+  const wrapper = event.currentTarget
+  for (const delay of [150, 400]) {
+    setTimeout(() => {
+      const active = document.activeElement as HTMLElement | null
+      if (active && wrapper.contains(active) && active.getAttribute('role') === 'menu') moveFocusToOption(active)
+    }, delay)
+  }
+}
+
+const optionTheme = (nav: Tokens['nav']) => ({
+  paddingVertical: nav.optionPadding,
+  paddingHorizontal: nav.optionPadding,
+  iconPadding: nav.optionPadding,
+  // keyboard highlight looks like hover (Figma SubNavItem states: base, hover, pressed, current)
+  highlightedBackground: nav.optionHoverBackground,
+  fontSize: nav.optionFontSize,
+  lineHeight: nav.optionLineHeight,
+})
+
 // One main navigation item (Figma: 44px tall, 36px icon container, 8px side padding, 8px gap). The
 // page you are on is filled ("current"); an item whose sub navigation is open is tinted ("selected").
 function NavButton({
+  buttonRef,
   t,
   icon,
   label,
@@ -117,6 +156,7 @@ function NavButton({
   expanded,
   onClick,
 }: {
+  buttonRef?: (el: HTMLButtonElement | null) => void
   t: Tokens
   icon: ReactNode
   label: string
@@ -140,6 +180,7 @@ function NavButton({
   const unread = count ? <ScreenReaderContent>{`${count} unread`}</ScreenReaderContent> : null
   return (
     <button
+      ref={buttonRef}
       type="button"
       className="gnav-item"
       aria-current={current ? 'page' : undefined}
@@ -219,6 +260,32 @@ function ModernNav({
     setSubNav(level)
     if (level) setLastSubNav(level)
   }
+  // Focus (from the InstUI GlobalNav docs): opening a sub navigation or a deeper level moves focus to its first
+  // item, and closing it returns focus to the rail item that opened it. The page loads without moving focus.
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const coursesButton = useRef<HTMLButtonElement | null>(null)
+  const focusTarget = useRef<'panel' | 'rail' | null>(null)
+  const focusText = useRef<string | null>(null)
+  const openedByUser = (level: SubNav | null, focusOption?: string) => {
+    focusTarget.current = level ? 'panel' : 'rail'
+    focusText.current = focusOption ?? null
+    openSub(level)
+  }
+  useEffect(() => {
+    const target = focusTarget.current
+    focusTarget.current = null
+    if (target === 'panel') {
+      // The first option; when a level has none (it shows other content), its first button (the close handle).
+      const options = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+      const first =
+        options.find((o) => focusText.current && o.textContent?.trim() === focusText.current) ??
+        options[0] ??
+        panelRef.current?.querySelector<HTMLElement>('button')
+      first?.focus()
+    } else if (target === 'rail') {
+      coursesButton.current?.focus()
+    }
+  }, [subNav])
   // Going to a course makes both "Courses" and that course the current location.
   const currentNav: NavKey = selectedCourse ? 'Courses' : activeNav
   // Figma (Dismiss and collapse behavior): the nav card has a 12px margin and 232px width. Collapsed,
@@ -251,7 +318,7 @@ function ModernNav({
             gap: nav.mainNavGap,
             height: '100%',
             boxSizing: 'border-box',
-            width: collapsed ? '3.75rem' : '12.5rem',
+            width: collapsed ? '3.75rem' : nav.mainNavWidth,
             flexShrink: 0,
             paddingTop: collapsed ? 0 : nav.mainNavMargin,
           }}
@@ -352,8 +419,9 @@ function ModernNav({
                   count={count}
                   hasSub={hasSub}
                   expanded={subNav !== null}
+                  buttonRef={hasSub ? (el) => { coursesButton.current = el } : undefined}
                   onClick={() => {
-                    if (hasSub) openSub(subNav ? null : course ? 'course' : 'courses')
+                    if (hasSub) openedByUser(subNav ? null : course ? 'course' : 'courses')
                     else openSub(null)
                   }}
                 />
@@ -442,18 +510,27 @@ function ModernNav({
         {/* Sub navigation: a 32px strip when closed, a 200px panel when open (Figma) */}
         {subNavEnabledFor(t) && (
           <div
+            ref={panelRef}
             style={{
-              width: subNav ? '12.5rem' : '2rem',
+              width: subNav ? nav.subNavWidth : nav.subNavStripWidth,
               flexShrink: 0,
               height: '100%',
               boxSizing: 'border-box',
               borderLeft: `${t.borderWidth} solid ${nav.borderColor}`,
-              padding: subNav ? t.space.md : `${t.space.md} 0`,
+              padding: subNav ? nav.subNavPadding : `${nav.subNavPadding} 0`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: subNav ? 'stretch' : 'center',
-              gap: t.space.sm,
-            }}
+              gap: nav.subNavGap,
+              // Sub navigation option spacing and radius come from the SubNav and SubNavItem tokens (see index.css).
+              ['--subnav-items-gap' as string]: nav.subNavItemsGap,
+              ['--subnav-item-radius' as string]: nav.optionRadius,
+              ['--subnav-hover' as string]: nav.optionHoverBackground,
+              ['--subnav-active' as string]: nav.optionActiveBackground,
+              ['--subnav-current' as string]: nav.optionSelectedBackground,
+              ['--subnav-current-text' as string]: nav.optionSelectedText,
+              ['--subnav-text' as string]: nav.optionText,
+            } as CSSProperties}
           >
             {!subNav ? (
               <Tooltip renderTip="Open sub navigation" placement="end">
@@ -462,7 +539,7 @@ function ModernNav({
                   withBackground={false}
                   withBorder={false}
                   screenReaderLabel="Open sub navigation"
-                  onClick={() => openSub(lastSubNav)}
+                  onClick={() => openedByUser(lastSubNav)}
                 >
                   <PanelLeftOpenInstUIIcon />
                 </IconButton>
@@ -475,7 +552,7 @@ function ModernNav({
                     withBackground={false}
                     withBorder={false}
                     screenReaderLabel="Close sub navigation"
-                    onClick={() => openSub(null)}
+                    onClick={() => openedByUser(null)}
                   >
                     <PanelLeftCloseInstUIIcon />
                   </IconButton>
@@ -484,7 +561,7 @@ function ModernNav({
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.sm }}>
                       <div style={{ display: 'flex', alignItems: 'center', minHeight: 28 }}>
-                        <CondensedButton renderIcon={<ChevronLeftInstUIIcon />} onClick={() => openSub('courses')}>
+                        <CondensedButton renderIcon={<ChevronLeftInstUIIcon />} onClick={() => openedByUser('courses', 'My courses')}>
                           Courses
                         </CondensedButton>
                       </div>
@@ -493,7 +570,7 @@ function ModernNav({
                       </Heading>
                       <View as="div" borderWidth="small 0 0 0" />
                     </div>
-                    <div className="subnav-drilldown" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                    <div className="subnav-drilldown" onFocus={optionFocus} onClickCapture={optionClick} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                       <Drilldown
                         key="course"
                         rootPageId="course"
@@ -503,6 +580,7 @@ function ModernNav({
                         <Drilldown.Page id="course">
                           {course.items.map((item) => (
                             <Drilldown.Option
+                              themeOverride={optionTheme(nav)}
                               key={item.label}
                               id={item.label}
                               renderAfterLabel={
@@ -513,7 +591,11 @@ function ModernNav({
                                       <ScreenReaderContent>Unpublished</ScreenReaderContent>
                                     </>
                                   )}
-                                  {item.current && <CheckInstUIIcon />}
+                                  {item.current && (
+                                    <span data-current style={{ display: 'flex' }}>
+                                      <CheckInstUIIcon />
+                                    </span>
+                                  )}
                                 </span>
                               }
                             >
@@ -525,7 +607,7 @@ function ModernNav({
                     </div>
                   </>
                 ) : (
-                  <div className="subnav-drilldown" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                  <div className="subnav-drilldown" onFocus={optionFocus} onClickCapture={optionClick} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                     <Drilldown
                       key="courses"
                       rootPageId="courses"
@@ -539,11 +621,11 @@ function ModernNav({
                       >
                         {COURSES_SUB.map((label) =>
                           label === 'My courses' ? (
-                            <Drilldown.Option key={label} id={label} subPageId="my-courses">
+                            <Drilldown.Option key={label} id={label} subPageId="my-courses" themeOverride={optionTheme(nav)}>
                               {label}
                             </Drilldown.Option>
                           ) : (
-                            <Drilldown.Option key={label} id={label}>
+                            <Drilldown.Option key={label} id={label} themeOverride={optionTheme(nav)}>
                               {label}
                             </Drilldown.Option>
                           ),
@@ -556,13 +638,20 @@ function ModernNav({
                       >
                         {MY_COURSES.map((name) => (
                           <Drilldown.Option
+                              themeOverride={optionTheme(nav)}
                             key={name}
                             id={name}
                             onOptionClick={() => {
                               setSelectedCourse(name)
                               if (course) openSub('course')
                             }}
-                            renderAfterLabel={selectedCourse === name ? <CheckInstUIIcon /> : undefined}
+                            renderAfterLabel={
+                              selectedCourse === name ? (
+                                <span data-current style={{ display: 'flex' }}>
+                                  <CheckInstUIIcon />
+                                </span>
+                              ) : undefined
+                            }
                           >
                             {name}
                           </Drilldown.Option>

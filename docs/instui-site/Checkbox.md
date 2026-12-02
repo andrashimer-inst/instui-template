@@ -131,7 +131,8 @@ type: example
 ```
 
 To change the label placement for the toggle variety, use the labelPlacement prop. The default
-placement is 'end'.
+placement is 'end'. `start-stretch` puts the label at the start and the switch at the end of the
+row, for example in a list of settings.
 
 _Note: the `simple` variant does not support the `labelPlacement`
 property._
@@ -144,6 +145,7 @@ type: example
   <Checkbox label="Top" variant="toggle" labelPlacement="top" defaultChecked />
   <Checkbox label="Start" variant="toggle" labelPlacement="start" />
   <Checkbox label="End" variant="toggle" labelPlacement="end" defaultChecked />
+  <Checkbox label="Start stretch" variant="toggle" labelPlacement="start-stretch" />
 </FormFieldGroup>
 ```
 
@@ -232,7 +234,7 @@ type: embed
 | Checkbox | size | `'small' \| 'medium' \| 'large'` | No | `'medium'` |  |
 | Checkbox | variant | `'simple' \| 'toggle'` | No | `'simple'` |  |
 | Checkbox | inline | `boolean` | No | `false` |  |
-| Checkbox | labelPlacement | `'top' \| 'start' \| 'end'` | No | `'end'` |  |
+| Checkbox | labelPlacement | `'top' \| 'start' \| 'end' \| 'start-stretch'` | No | `'end'` | Where the label of the `toggle` variant sits, with `start-stretch` putting it at the start of the row and the switch at the end. |
 | Checkbox | isRequired | `boolean` | No | - |  |
 | Checkbox | margin | `Spacing` | No | - | Valid values are `0`, `none`, `auto`, and Spacing token values, see https://instructure.design/layout-spacing. Apply these values via familiar CSS-like shorthand. For example, `margin="general.spaceMd auto"`. |
 | Checkbox | inputRef | `(inputElement: HTMLInputElement \| null) => void` | No | - | A function that provides a reference to the actual underlying input element |
@@ -252,7 +254,7 @@ type: embed
 | Checkbox.ToggleFacade | focused | `boolean` | No | `false` |  |
 | Checkbox.ToggleFacade | hovered | `boolean` | No | `false` |  |
 | Checkbox.ToggleFacade | size | `'small' \| 'medium' \| 'large'` | No | `'medium'` |  |
-| Checkbox.ToggleFacade | labelPlacement | `'top' \| 'start' \| 'end'` | No | `'end'` |  |
+| Checkbox.ToggleFacade | labelPlacement | `'top' \| 'start' \| 'end' \| 'start-stretch'` | No | `'end'` |  |
 | Checkbox.ToggleFacade | invalid | `boolean` | No | - | Indicate if the parent component (`Checkbox`) is invalid to set the style accordingly. |
 
 ### Usage
